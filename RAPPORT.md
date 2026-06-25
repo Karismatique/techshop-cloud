@@ -364,19 +364,5 @@ L’isolation via Docker et le contrôle fin exercé par AKS garantissent une ge
 
 ## 10. Annexes
 
-### Cheat-Sheet des Commandes Utiles pour l'Exploitation du Projet
-
-```bash
-# Vérifier l'état de santé global des pods dans le namespace de production
-kubectl get pods -n production -o wide
-
-# Consulter les logs en temps réel du service backend pour le débuggage
-kubectl logs -l app=techshop-backend -n production --tail=100 -f
-
-# Inspecter l'état de mise à l'échelle automatique du cluster (HPA)
-kubectl get hpa -n production
-
-# Forcer manuellement le redémarrage d'un déploiement (Mise à jour de configuration)
-kubectl rollout restart deployment/techshop-backend -n production
-
-```
+![Le tableau de bord Azure (Portal)](./assets/tabBordAzure.png)
+![Le terminal des Pods](./assets/terminalPods.png)
