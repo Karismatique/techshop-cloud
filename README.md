@@ -58,4 +58,6 @@ kubectl get pods -n production
 
 *Ce projet démontre les compétences en architecture Cloud, en orchestration de conteneurs et en automatisation du cycle de vie logiciel (CI/CD).*
 
+Accés au projet : http://68.221.217.53:3000
+
 ---
