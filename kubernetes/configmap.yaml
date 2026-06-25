@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: techshop-config
+  namespace: production
+data:
+  REDIS_HOST: redis-service
+  REDIS_PORT: "6379"
+  DB_HOST: "techshop-sql-server.database.windows.net"
+  DB_NAME: "techshop-db"
+  ENV: "production"

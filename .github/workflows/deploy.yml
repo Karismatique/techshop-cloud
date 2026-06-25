@@ -1,0 +1,49 @@
+name: Deploy to Azure
+
+on:
+  push:
+    branches:
+      - main
+
+env:
+  RESOURCE_GROUP: techshop-rg
+  ACR_NAME: techshopregistry
+  CLUSTER_NAME: techshop-aks
+  API_IMAGE: techshop-api
+  FRONTEND_IMAGE: techshop-frontend
+  VERSION: v1.0.${{ github.run_number }}
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Login to Azure
+      uses: azure/login@v1
+      with:
+        creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+    - name: Login to ACR
+      run: az acr login --name $ACR_NAME
+
+    - name: Build and push API
+      run: |
+        docker build -t $ACR_NAME.azurecr.io/$API_IMAGE:$VERSION ./backend
+        docker push $ACR_NAME.azurecr.io/$API_IMAGE:$VERSION
+
+    - name: Build and push Frontend
+      run: |
+        docker build -t $ACR_NAME.azurecr.io/$FRONTEND_IMAGE:$VERSION ./frontend
+        docker push $ACR_NAME.azurecr.io/$FRONTEND_IMAGE:$VERSION
+
+    - name: Get AKS credentials
+      run: az aks get-credentials --resource-group $RESOURCE_GROUP --name $CLUSTER_NAME
+
+    - name: Deploy to AKS
+      run: |
+        kubectl set image deployment/backend-deployment backend=$ACR_NAME.azurecr.io/$API_IMAGE:$VERSION -n production
+        kubectl set image deployment/frontend-deployment frontend=$ACR_NAME.azurecr.io/$FRONTEND_IMAGE:$VERSION -n production
+        kubectl rollout status deployment/backend-deployment -n production
+        kubectl rollout status deployment/frontend-deployment -n production
